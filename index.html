@@ -80,6 +80,16 @@
     <p>Contenido importado de tumanga.net.</p>
   </footer>
 
+  <div class="reader" id="reader" hidden aria-modal="true" role="dialog" aria-label="Lector de capítulos">
+    <div class="reader-toolbar">
+      <button class="reader-close" id="readerClose" type="button" aria-label="Cerrar lector">×</button>
+      <div class="reader-title" id="readerTitle"></div>
+      <button class="reader-nav" id="readerPrev" type="button">Anterior</button>
+      <button class="reader-nav" id="readerNext" type="button">Siguiente</button>
+    </div>
+    <iframe class="reader-frame" id="readerFrame" title="Contenido del capítulo" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>

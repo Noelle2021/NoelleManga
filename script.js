@@ -7,6 +7,14 @@ const catalogGrid = document.querySelector("#catalogGrid");
 const chapterList = document.querySelector("#chapterList");
 const emptyState = document.querySelector("#emptyState");
 const loadMoreButton = document.querySelector("#loadMore");
+const reader = document.querySelector("#reader");
+const readerFrame = document.querySelector("#readerFrame");
+const readerTitle = document.querySelector("#readerTitle");
+const readerClose = document.querySelector("#readerClose");
+const readerPrev = document.querySelector("#readerPrev");
+const readerNext = document.querySelector("#readerNext");
+let activeStory = null;
+let activeChapterIndex = -1;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, character => ({
@@ -22,16 +30,15 @@ function decodeHtml(value) {
 
 function storyCard(story) {
   const chapterCount = story.chapters?.length || 0;
-  const firstChapter = story.chapters?.[0];
-  const readUrl = firstChapter?.url || story.url;
+  const storyIndex = stories.indexOf(story);
   return `<article class="manga-card">
-    <a class="cover" href="${escapeHtml(story.url)}" target="_blank" rel="noopener" aria-label="Abrir ${escapeHtml(story.title)}">
+    <button class="cover" type="button" data-story-index="${storyIndex}" data-chapter-index="0" aria-label="Leer ${escapeHtml(story.title)}">
       <img src="${escapeHtml(story.image)}" alt="Portada de ${escapeHtml(story.title)}" loading="lazy">
       <span class="badge">${chapterCount ? `${chapterCount} capítulos` : "Sin capítulos"}</span>
       <span class="cover-title">${escapeHtml(story.title)}</span>
-    </a>
+    </button>
     <div class="card-meta"><h3>${escapeHtml(story.title)}</h3><span>Catalogado</span></div>
-    <div class="card-footer"><span>${chapterCount ? `${chapterCount} disponibles` : "Ver historia"}</span><a href="${escapeHtml(readUrl)}" target="_blank" rel="noopener">Leer ahora</a></div>
+    <div class="card-footer"><span>${chapterCount ? `${chapterCount} disponibles` : "Ver historia"}</span><button data-story-index="${storyIndex}" data-chapter-index="0" type="button">Leer ahora</button></div>
   </article>`;
 }
 
@@ -47,12 +54,41 @@ function renderPopular() {
 }
 
 function renderRecent() {
-  const recent = stories.flatMap(story => story.chapters.map(chapter => ({ ...chapter, story })));
-  chapterList.innerHTML = recent.slice(0, 12).map(chapter => `<a class="chapter-item" href="${escapeHtml(chapter.url)}" target="_blank" rel="noopener">
+  const recent = stories.flatMap(story => story.chapters.map((chapter, chapterIndex) => ({
+    ...chapter,
+    story,
+    storyIndex: stories.indexOf(story),
+    chapterIndex
+  })));
+  chapterList.innerHTML = recent.slice(0, 12).map(chapter => `<button class="chapter-item" type="button" data-story-index="${chapter.storyIndex}" data-chapter-index="${chapter.chapterIndex}">
     <img src="${escapeHtml(chapter.story.image)}" alt="" loading="lazy">
     <span><strong>${escapeHtml(chapter.story.title)}</strong><span>${escapeHtml(chapter.title)}</span></span>
     <b>Leer</b>
-  </a>`).join("");
+  </button>`).join("");
+}
+
+function openReader(storyIndex, chapterIndex) {
+  activeStory = stories[storyIndex];
+  activeChapterIndex = Number(chapterIndex);
+  if (!activeStory || !activeStory.chapters?.length) return;
+  const chapter = activeStory.chapters[activeChapterIndex];
+  if (!chapter) return;
+  readerTitle.textContent = `${activeStory.title} · ${chapter.title}`;
+  readerFrame.src = chapter.url;
+  reader.hidden = false;
+  document.body.style.overflow = "hidden";
+  readerPrev.disabled = activeChapterIndex <= 0;
+  readerNext.disabled = activeChapterIndex >= activeStory.chapters.length - 1;
+}
+
+function closeReader() {
+  reader.hidden = true;
+  readerFrame.src = "about:blank";
+  document.body.style.overflow = "";
+}
+
+function navigateChapter(offset) {
+  openReader(stories.indexOf(activeStory), activeChapterIndex + offset);
 }
 
 function applyFilter(filter) {
@@ -107,6 +143,19 @@ document.querySelector("#heroSearch").addEventListener("submit", event => {
 loadMoreButton.addEventListener("click", () => {
   visibleCount += 24;
   renderCatalog(filteredStories);
+});
+
+document.addEventListener("click", event => {
+  const readButton = event.target.closest("[data-story-index][data-chapter-index]");
+  if (!readButton) return;
+  openReader(Number(readButton.dataset.storyIndex), Number(readButton.dataset.chapterIndex));
+});
+
+readerClose.addEventListener("click", closeReader);
+readerPrev.addEventListener("click", () => navigateChapter(-1));
+readerNext.addEventListener("click", () => navigateChapter(1));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !reader.hidden) closeReader();
 });
 
 const menuButton = document.querySelector("#menuButton");
