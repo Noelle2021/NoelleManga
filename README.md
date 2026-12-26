@@ -12,6 +12,10 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 
 Luego visita `http://localhost:8001`.
 
+## Cuenta, historial y favoritos
+
+El registro y el inicio de sesión se guardan en el navegador mediante `localStorage`. El historial y los favoritos quedan asociados al usuario activo en ese navegador. GitHub Pages no incluye servidor de cuentas, por lo que estos datos no se sincronizan entre dispositivos.
+
 ## Actualizar catálogo autorizado
 
 El archivo `catalog.json` contiene títulos, portadas y enlaces de capítulos importados de `tumanga.net`. Para actualizarlo:
@@ -19,6 +23,8 @@ El archivo `catalog.json` contiene títulos, portadas y enlaces de capítulos im
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\import-tumanga.ps1
 ```
+
+El workflow `.github/workflows/sync-tumanga.yml` ejecuta esta actualización diariamente y permite ejecución manual desde GitHub Actions.
 
 Después sube `catalog.json`, `index.html`, `styles.css` y `script.js` al repositorio.
 
