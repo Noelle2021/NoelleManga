@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MangaNova: catálogo original de historias y capítulos.">
+  <title>MangaNova - Historias para descubrir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="MangaNova inicio"><span>MANGA</span>NOVA</a>
+    <nav class="nav" aria-label="Navegación principal">
+      <a href="#populares">Populares</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#recientes">Recientes</a>
+    </nav>
+    <button class="icon-button menu-button" id="menuButton" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">NUEVAS HISTORIAS CADA SEMANA</p>
+        <h1 id="heroTitle">Tu próxima aventura empieza aquí.</h1>
+        <p>Explora historias originales, guarda tus favoritas y sigue cada nuevo capítulo.</p>
+        <form class="hero-search" id="heroSearch" role="search">
+          <label class="sr-only" for="searchInput">Buscar historias</label>
+          <input id="searchInput" type="search" placeholder="Buscar por título o género..." autocomplete="off">
+          <button type="submit" aria-label="Buscar"><span>Buscar</span></button>
+        </form>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-sun"></div>
+        <div class="hero-panel hero-panel-one"></div>
+        <div class="hero-panel hero-panel-two"></div>
+      </div>
+    </section>
+
+    <section class="section" id="populares">
+      <div class="section-heading">
+        <div><p class="eyebrow">LO MÁS LEÍDO</p><h2>Popular hoy</h2></div>
+        <div class="heading-rule"></div>
+      </div>
+      <div class="manga-grid" id="popularGrid"></div>
+    </section>
+
+    <section class="section catalog-section" id="catalogo">
+      <div class="section-heading">
+        <div><p class="eyebrow">DESCUBRE</p><h2>Últimas historias</h2></div>
+        <div class="heading-rule"></div>
+      </div>
+      <div class="filters" id="filters" aria-label="Filtrar por género">
+        <button class="filter active" data-filter="Todos">Todos</button>
+        <button class="filter" data-filter="Acción">Acción</button>
+        <button class="filter" data-filter="Fantasía">Fantasía</button>
+        <button class="filter" data-filter="Romance">Romance</button>
+        <button class="filter" data-filter="Misterio">Misterio</button>
+      </div>
+      <div class="manga-grid" id="catalogGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>No encontramos historias con ese criterio.</p>
+    </section>
+
+    <section class="section recent-section" id="recientes">
+      <div class="section-heading">
+        <div><p class="eyebrow">AL DÍA</p><h2>Capítulos recientes</h2></div>
+        <div class="heading-rule"></div>
+      </div>
+      <div class="chapter-list" id="chapterList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#"><span>MANGA</span>NOVA</a>
+    <p>Una experiencia ficticia de lectura. Contenido y portadas demostrativas.</p>
+    <p>Fotografías de Unsplash.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
