@@ -1,68 +1,112 @@
-const stories = [
-  { title: "Amanecer de Hielo", genre: "Fantasía", chapter: "Cap. 42", status: "Nuevo", image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=85" },
-  { title: "La Ciudad de Cristal", genre: "Misterio", chapter: "Cap. 18", status: "Popular", image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=85" },
-  { title: "Cazadora de Estrellas", genre: "Acción", chapter: "Cap. 76", status: "Nuevo", image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=700&q=85" },
-  { title: "Cartas al Amanecer", genre: "Romance", chapter: "Cap. 31", status: "Popular", image: "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=700&q=85" },
-  { title: "Puerta del Abismo", genre: "Misterio", chapter: "Cap. 55", status: "Nuevo", image: "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=700&q=85" },
-  { title: "El Último Guardián", genre: "Acción", chapter: "Cap. 24", status: "Popular", image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=85" },
-  { title: "Reino Bajo la Lluvia", genre: "Fantasía", chapter: "Cap. 63", status: "Nuevo", image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=85" },
-  { title: "Corazón de Papel", genre: "Romance", chapter: "Cap. 12", status: "Popular", image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85" }
-];
+let stories = [];
+let filteredStories = [];
+let visibleCount = 24;
 
 const popularGrid = document.querySelector("#popularGrid");
 const catalogGrid = document.querySelector("#catalogGrid");
 const chapterList = document.querySelector("#chapterList");
 const emptyState = document.querySelector("#emptyState");
-const toast = document.querySelector("#toast");
+const loadMoreButton = document.querySelector("#loadMore");
 
-function storyCard(story, index) {
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;"
+  })[character]);
+}
+
+function decodeHtml(value) {
+  const element = document.createElement("textarea");
+  element.innerHTML = value;
+  return element.value;
+}
+
+function storyCard(story) {
+  const chapterCount = story.chapters?.length || 0;
+  const firstChapter = story.chapters?.[0];
+  const readUrl = firstChapter?.url || story.url;
   return `<article class="manga-card">
-    <a class="cover" href="#" data-story="${story.title}" aria-label="Abrir ${story.title}">
-      <img src="${story.image}" alt="Portada de ${story.title}" loading="lazy">
-      <span class="badge">${story.status}</span>
-      <span class="cover-title">${story.title}</span>
+    <a class="cover" href="${escapeHtml(story.url)}" target="_blank" rel="noopener" aria-label="Abrir ${escapeHtml(story.title)}">
+      <img src="${escapeHtml(story.image)}" alt="Portada de ${escapeHtml(story.title)}" loading="lazy">
+      <span class="badge">${chapterCount ? `${chapterCount} capítulos` : "Sin capítulos"}</span>
+      <span class="cover-title">${escapeHtml(story.title)}</span>
     </a>
-    <div class="card-meta"><h3>${story.title}</h3><span>${story.genre}</span></div>
-    <div class="card-footer"><span>${story.chapter}</span><button data-story="${story.title}" type="button">Leer ahora</button></div>
+    <div class="card-meta"><h3>${escapeHtml(story.title)}</h3><span>Catalogado</span></div>
+    <div class="card-footer"><span>${chapterCount ? `${chapterCount} disponibles` : "Ver historia"}</span><a href="${escapeHtml(readUrl)}" target="_blank" rel="noopener">Leer ahora</a></div>
   </article>`;
 }
 
 function renderCatalog(items) {
-  catalogGrid.innerHTML = items.map(storyCard).join("");
+  const visibleItems = items.slice(0, visibleCount);
+  catalogGrid.innerHTML = visibleItems.map(storyCard).join("");
   emptyState.hidden = items.length > 0;
+  loadMoreButton.hidden = visibleCount >= items.length;
 }
 
-popularGrid.innerHTML = stories.slice(0, 4).map(storyCard).join("");
-renderCatalog(stories);
-chapterList.innerHTML = stories.slice(0, 6).map((story, index) => `<a class="chapter-item" href="#" data-story="${story.title}">
-  <img src="${story.image}" alt="" loading="lazy">
-  <span><strong>${story.title}</strong><span>${story.genre} · Hace ${index + 1} horas</span></span>
-  <b>${story.chapter}</b>
-</a>`).join("");
+function renderPopular() {
+  popularGrid.innerHTML = stories.slice(0, 4).map(storyCard).join("");
+}
 
-document.querySelector("#filters").addEventListener("click", (event) => {
+function renderRecent() {
+  const recent = stories.flatMap(story => story.chapters.map(chapter => ({ ...chapter, story })));
+  chapterList.innerHTML = recent.slice(0, 12).map(chapter => `<a class="chapter-item" href="${escapeHtml(chapter.url)}" target="_blank" rel="noopener">
+    <img src="${escapeHtml(chapter.story.image)}" alt="" loading="lazy">
+    <span><strong>${escapeHtml(chapter.story.title)}</strong><span>${escapeHtml(chapter.title)}</span></span>
+    <b>Leer</b>
+  </a>`).join("");
+}
+
+function applyFilter(filter) {
+  visibleCount = 24;
+  if (filter === "Con capítulos") {
+    filteredStories = stories.filter(story => story.chapters?.length);
+  } else if (filter === "Sin capítulos") {
+    filteredStories = stories.filter(story => !story.chapters?.length);
+  } else {
+    filteredStories = stories;
+  }
+  renderCatalog(filteredStories);
+}
+
+fetch("catalog.json")
+  .then(response => {
+    if (!response.ok) throw new Error("No se pudo cargar el catálogo");
+    return response.json();
+  })
+  .then(catalog => {
+    stories = catalog.map(story => ({
+      ...story,
+      title: decodeHtml(story.title),
+      chapters: (story.chapters || []).map(chapter => ({ ...chapter, title: decodeHtml(chapter.title) }))
+    }));
+    filteredStories = stories;
+    renderPopular();
+    renderCatalog(stories);
+    renderRecent();
+  })
+  .catch(() => {
+    emptyState.hidden = false;
+    emptyState.textContent = "No se pudo cargar el catálogo.";
+  });
+
+document.querySelector("#filters").addEventListener("click", event => {
   const button = event.target.closest(".filter");
   if (!button) return;
   document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item === button));
-  const filter = button.dataset.filter;
-  renderCatalog(filter === "Todos" ? stories : stories.filter(story => story.genre === filter));
+  applyFilter(button.dataset.filter);
 });
 
-document.querySelector("#heroSearch").addEventListener("submit", (event) => {
+document.querySelector("#heroSearch").addEventListener("submit", event => {
   event.preventDefault();
   const query = document.querySelector("#searchInput").value.trim().toLowerCase();
   document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth" });
-  renderCatalog(stories.filter(story => `${story.title} ${story.genre}`.toLowerCase().includes(query)));
+  visibleCount = 24;
+  filteredStories = stories.filter(story => story.title.toLowerCase().includes(query));
+  renderCatalog(filteredStories);
 });
 
-document.addEventListener("click", (event) => {
-  const link = event.target.closest("[data-story]");
-  if (!link) return;
-  event.preventEvent?.();
-  event.preventDefault();
-  toast.textContent = `Vista de demostración: ${link.dataset.story}`;
-  toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 2200);
+loadMoreButton.addEventListener("click", () => {
+  visibleCount += 24;
+  renderCatalog(filteredStories);
 });
 
 const menuButton = document.querySelector("#menuButton");

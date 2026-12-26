@@ -12,6 +12,16 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 
 Luego visita `http://localhost:8001`.
 
+## Actualizar catálogo autorizado
+
+El archivo `catalog.json` contiene títulos, portadas y enlaces de capítulos importados de `tumanga.net`. Para actualizarlo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\import-tumanga.ps1
+```
+
+Después sube `catalog.json`, `index.html`, `styles.css` y `script.js` al repositorio.
+
 ## Publicar en GitHub Pages
 
 1. Crea un repositorio nuevo en GitHub.

@@ -1,7 +1,7 @@
 $root = $PSScriptRoot
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 8001)
 $listener.Start()
-Write-Host "MangaNova disponible en http://localhost:8001"
+Write-Host "NoelleMangas disponible en http://localhost:8001"
 
 try {
   while ($true) {
@@ -20,7 +20,8 @@ try {
         $extension = [IO.Path]::GetExtension($file)
         $types = @{
           '.html' = 'text/html'; '.css' = 'text/css'; '.js' = 'application/javascript';
-          '.svg' = 'image/svg+xml'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'
+          '.json' = 'application/json'; '.svg' = 'image/svg+xml'; '.png' = 'image/png';
+          '.jpg' = 'image/jpeg'; '.webp' = 'image/webp'
         }
         $contentType = $types[$extension]
         if (!$contentType) { $contentType = 'application/octet-stream' }

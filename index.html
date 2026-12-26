@@ -52,18 +52,17 @@
 
     <section class="section catalog-section" id="catalogo">
       <div class="section-heading">
-        <div><p class="eyebrow">DESCUBRE</p><h2>Últimas historias</h2></div>
+        <div><p class="eyebrow">DESCUBRE</p><h2>Catálogo completo</h2></div>
         <div class="heading-rule"></div>
       </div>
-      <div class="filters" id="filters" aria-label="Filtrar por género">
+      <div class="filters" id="filters" aria-label="Filtrar catálogo">
         <button class="filter active" data-filter="Todos">Todos</button>
-        <button class="filter" data-filter="Acción">Acción</button>
-        <button class="filter" data-filter="Fantasía">Fantasía</button>
-        <button class="filter" data-filter="Romance">Romance</button>
-        <button class="filter" data-filter="Misterio">Misterio</button>
+        <button class="filter" data-filter="Con capítulos">Con capítulos</button>
+        <button class="filter" data-filter="Sin capítulos">Sin capítulos</button>
       </div>
       <div class="manga-grid" id="catalogGrid"></div>
       <p class="empty-state" id="emptyState" hidden>No encontramos historias con ese criterio.</p>
+      <button class="load-more" id="loadMore" type="button" hidden>Cargar más</button>
     </section>
 
     <section class="section recent-section" id="recientes">
@@ -77,8 +76,8 @@
 
   <footer>
     <a class="brand footer-brand" href="#"><span>NOELLE</span>MANGAS</a>
-    <p>Una experiencia ficticia de lectura. Contenido y portadas demostrativas.</p>
-    <p>Fotografías de Unsplash.</p>
+    <p>Catálogo autorizado de mangas y manhuas.</p>
+    <p>Contenido importado de tumanga.net.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
