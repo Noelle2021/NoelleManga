@@ -1,4 +1,4 @@
-# MangaNova
+# NoelleMangas
 
 Sitio estático inspirado en la estructura de un lector de manga. Usa contenido, marca e imágenes demostrativas originales.
 
