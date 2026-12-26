@@ -29,7 +29,7 @@ function Get-Entries([string]$html) {
     $urlMatch = [regex]::Match($text, '<a href="(https://tumanga\.net/manga/[^"]+)"')
     $imageMatch = [regex]::Match($text, '<img[^>]+src="([^"]+)"')
     $titleMatch = [regex]::Match($text, '<div class="tt">\s*(.*?)\s*</div>', 'Singleline')
-    if ($urlMatch.Success -and $imageMatch.Success -and $titleMatch.Success) {
+    if ($urlMatch.Success -and $imageMatch.Success -and $titleMatch.Success -and $imageMatch.Groups[1].Value -notmatch 'noimg') {
       $entries += [pscustomobject]@{
         title = ([regex]::Replace($titleMatch.Groups[1].Value, '<[^>]+>', '') -replace '&#8211;', '-' -replace '&amp;', '&').Trim()
         url = $urlMatch.Groups[1].Value
