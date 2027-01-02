@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: tumanga-sync
+  group: catalog-sync
   cancel-in-progress: false
 
 jobs:
