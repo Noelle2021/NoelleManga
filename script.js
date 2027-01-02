@@ -159,6 +159,19 @@ function toggleFavorite(story) {
 }
 
 function storyCard(story) {
+  if (story.source === "olympusxyz") {
+    return `<article class="manga-card reference-card">
+      ${story.image
+        ? `<img class="reference-cover" src="${escapeHtml(story.image)}" alt="Portada de ${escapeHtml(story.title)}" loading="lazy" referrerpolicy="no-referrer">`
+        : `<div class="reference-cover reference-cover-placeholder">Portada no disponible</div>`}
+      <div class="reference-card-info">
+        <p class="reference-card-label">OLYMPUS · SERIE</p>
+        <h3>${escapeHtml(story.title)}</h3>
+        <p class="reference-card-count">${story.chapterCount ? `${story.chapterCount} capítulos` : "Ver capítulos"}</p>
+        <a href="${escapeHtml(story.url)}" target="_blank" rel="noopener noreferrer">Ver serie y capítulos ↗</a>
+      </div>
+    </article>`;
+  }
   const chapterCount = story.chapters?.length || 0;
   const storyIndex = stories.indexOf(story);
   const user = getCurrentUser();
@@ -197,12 +210,16 @@ function renderRecent() {
     story,
     storyIndex: stories.indexOf(story),
     chapterIndex
-  })));
-  chapterList.innerHTML = recent.slice(0, 12).map(chapter => `<button class="chapter-item" type="button" data-story-index="${chapter.storyIndex}" data-chapter-index="${chapter.chapterIndex}">
-    <img src="${escapeHtml(chapter.story.image)}" alt="" loading="lazy">
-    <span><strong>${escapeHtml(chapter.story.title)}</strong><span>${escapeHtml(chapter.title)}</span></span>
-    <b>Leer</b>
-  </button>`).join("");
+  }))).sort((a, b) => (Date.parse(b.publishedAt || "") || 0) - (Date.parse(a.publishedAt || "") || 0));
+  chapterList.innerHTML = recent.slice(0, 12).map(chapter => {
+    const content = `<img src="${escapeHtml(chapter.story.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      <span><strong>${escapeHtml(chapter.story.title)}</strong><span>${escapeHtml(chapter.title)}</span></span>
+      <b>${chapter.story.source === "olympusxyz" ? "Leer en Olympus" : "Leer"}</b>`;
+    if (chapter.story.source === "olympusxyz") {
+      return `<a class="chapter-item" href="${escapeHtml(chapter.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`;
+    }
+    return `<button class="chapter-item" type="button" data-story-index="${chapter.storyIndex}" data-chapter-index="${chapter.chapterIndex}">${content}</button>`;
+  }).join("");
 }
 
 function openReader(storyIndex, chapterIndex) {
@@ -233,9 +250,11 @@ function navigateChapter(offset) {
 function applyFilter(filter) {
   visibleCount = 24;
   if (filter === "Con capítulos") {
-    filteredStories = stories.filter(story => story.chapters?.length);
+    filteredStories = stories.filter(story => story.chapters?.length || story.chapterCount);
   } else if (filter === "Sin capítulos") {
-    filteredStories = stories.filter(story => !story.chapters?.length);
+    filteredStories = stories.filter(story => !story.chapters?.length && !story.chapterCount);
+  } else if (filter === "Olympus") {
+    filteredStories = stories.filter(story => story.source === "olympusxyz");
   } else {
     filteredStories = stories;
   }
@@ -244,18 +263,37 @@ function applyFilter(filter) {
 
 renderAccountButton();
 
-fetch("catalog.json?v=8")
-  .then(response => {
-    if (!response.ok) throw new Error("No se pudo cargar el catálogo");
-    return response.json();
-  })
-  .then(catalog => {
-    stories = catalog.map(story => ({
+Promise.all([
+  fetch("catalog.json?v=8"),
+  fetch("catalog-olympus.json?v=2", { cache: "no-cache" })
+])
+  .then(async ([catalogResponse, olympusResponse]) => {
+    if (!catalogResponse.ok) throw new Error("No se pudo cargar el catálogo");
+    if (!olympusResponse.ok) throw new Error("No se pudo cargar el índice de Olympus");
+    const [catalog, olympusCatalog] = await Promise.all([
+      catalogResponse.json(),
+      olympusResponse.json()
+    ]);
+    const localStories = catalog.map(story => ({
       ...story,
       title: decodeHtml(story.title),
       chapters: (story.chapters || []).map(chapter => ({ ...chapter, title: decodeHtml(chapter.title) }))
     }));
+    const referenceStories = olympusCatalog.map(story => {
+      const url = new URL(story.url);
+      if (url.origin !== "https://olympusxyz.com") throw new Error("Enlace de Olympus no válido");
+      const image = story.image ? new URL(story.image) : null;
+      if (image && image.origin !== "https://olympusxyz.com") throw new Error("Portada de Olympus no válida");
+      const chapters = (story.latestChapters || []).map(chapter => {
+        const chapterUrl = new URL(chapter.url);
+        if (chapterUrl.origin !== "https://olympusxyz.com") throw new Error("Enlace de capítulo de Olympus no válido");
+        return { ...chapter, title: decodeHtml(chapter.title) };
+      });
+      return { ...story, source: "olympusxyz", title: decodeHtml(story.title), chapters };
+    });
+    stories = [...localStories, ...referenceStories];
     filteredStories = stories;
+    document.querySelector("#olympusFilter").textContent = `Olympus (${referenceStories.length})`;
     renderAccount();
     renderPopular();
     renderCatalog(stories);

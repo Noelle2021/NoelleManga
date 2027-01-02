@@ -3,12 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="NoelleMangas: catálogo original de historias y capítulos.">
-  <title>NoelleMangas - Historias para descubrir</title>
+  <meta name="description" content="NoelleManga: descubre series de manga y manhua, explora el catálogo y encuentra capítulos recientes.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://noelle2021.github.io/NoelleManga/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NoelleManga">
+  <meta property="og:title" content="NoelleManga | Manga y manhua">
+  <meta property="og:description" content="Descubre series de manga y manhua y encuentra capítulos recientes en NoelleManga.">
+  <meta property="og:url" content="https://noelle2021.github.io/NoelleManga/">
+  <meta name="twitter:card" content="summary">
+  <title>NoelleManga | Catálogo de manga y manhua</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "NoelleManga",
+      "url": "https://noelle2021.github.io/NoelleManga/",
+      "inLanguage": "es"
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <header class="site-header">
@@ -62,6 +79,7 @@
         <button class="filter active" data-filter="Todos">Todos</button>
         <button class="filter" data-filter="Con capítulos">Con capítulos</button>
         <button class="filter" data-filter="Sin capítulos">Sin capítulos</button>
+        <button class="filter" id="olympusFilter" data-filter="Olympus">Olympus</button>
       </div>
       <div class="manga-grid" id="catalogGrid"></div>
       <p class="empty-state" id="emptyState" hidden>No encontramos historias con ese criterio.</p>
@@ -80,7 +98,7 @@
   <footer>
     <a class="brand footer-brand" href="#"><span>NOELLE</span>MANGAS</a>
     <p>Catálogo autorizado de mangas y manhuas.</p>
-    <p>Contenido importado de tumanga.net.</p>
+    <p>Series y capítulos de Olympus enlazados a su sitio de origen.</p>
   </footer>
 
   <div class="account-modal" id="accountModal" hidden aria-modal="true" role="dialog" aria-label="Cuenta de NoelleMangas">
@@ -146,6 +164,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
